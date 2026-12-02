@@ -93,3 +93,7 @@ The integration test starts a throwaway pgvector container with Testcontainers a
 - Usage metering
 - Caching
 - Observability
+
+## License
+
+Released under the [MIT License](LICENSE).
