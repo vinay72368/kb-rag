@@ -1,0 +1,32 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kbrag}
+      POSTGRES_USER: ${POSTGRES_USER:-kbrag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kbrag}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kbrag} -d ${POSTGRES_DB:-kbrag}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-kbrag}
+      DB_USER: ${POSTGRES_USER:-kbrag}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-kbrag}
+      PORT: 8080
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  pgdata:
